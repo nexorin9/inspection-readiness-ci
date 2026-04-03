@@ -1,0 +1,72 @@
+# 检查就绪度 CI - 配置文件示例
+# 复制此文件为 config.yaml 并修改相应配置
+
+# 服务器配置
+port: 3000                    # 服务器端口，默认 3000
+host: "0.0.0.0"              # 服务器主机，默认 0.0.0.0
+
+# 检查间隔配置（毫秒）
+checkIntervalMs: 1800000      # 检查间隔：30分钟（30 * 60 * 1000）
+dataRefreshIntervalMs: 3600000  # 数据刷新间隔：1小时（60 * 60 * 1000）
+
+# 科室列表定义
+departments:
+  - id: dept-001
+    name: 全院
+    checkRuleIds:
+      - MED-Q-001              # 病历完整性检查
+
+  - id: dept-002
+    name: 手术室
+    checkRuleIds:
+      - MED-Q-002              # 手术安全核查执行率
+
+  - id: dept-003
+    name: 护理部
+    checkRuleIds:
+      - NUR-M-001              # 分级护理符合率
+      - NUR-M-002              # 护理文书完整率
+      - PAT-S-002              # 跌倒风险评估率
+
+  - id: dept-004
+    name: 药剂科
+    checkRuleIds:
+      - ABI-M-001              # 越权使用抗菌药物
+      - ABI-M-002              # 围手术期预防用药时长
+      - PAT-S-001              # 用药前身份核对
+
+  - id: dept-005
+    name: 病案室
+    checkRuleIds:
+      - MED-R-001              # 病案首页必填字段
+      - MED-R-002              # 主要诊断编码准确率
+
+  - id: dept-006
+    name: 检验科
+    checkRuleIds:
+      - CRI-V-001              # 危急值报告时限
+
+  - id: dept-007
+    name: 输血科
+    checkRuleIds:
+      - BLO-T-001              # 输血前核查执行率
+
+  - id: dept-008
+    name: 信息科
+    checkRuleIds:
+      - INF-S-001              # 数据备份成功率
+      - INF-I-001              # 电子病历系统在线率
+
+  - id: dept-009
+    name: 医务科
+    checkRuleIds:
+      - ERP-E-001              # 应急预案演练记录
+
+# 告警配置
+alertConfig:
+  enabled: false               # 是否启用告警（默认关闭）
+  methods:                     # 告警方式列表
+    - console                 # 控制台输出
+    # - log                   # 日志文件（logs/alerts.json）
+    # - email                 # 邮件通知（需配置 emailTo）
+  # emailTo: "admin@example.com"  # 告警邮件接收地址（启用 email 时必填）

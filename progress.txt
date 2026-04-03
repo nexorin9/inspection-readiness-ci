@@ -1,0 +1,19 @@
+
+## 2026-04-04 - Task: 创建仪表盘EJS模板
+
+### What was done:
+- 检查 templates/dashboard.ejs 模板文件
+- 模板包含所有必需元素：
+  - 状态卡片：通过率环形图、规则总数、通过数、失败数、趋势指示
+  - 科室就绪度表格：科室名、规则数、通过率、状态（绿/黄/红）
+  - 规则详情表格：规则ID、状态（通过/失败）、检查时间
+  - 趋势图：7天通过率折线图（Chart.js）
+- TypeScript 编译验证通过（npm run build）
+
+### Testing:
+- npm run build - 编译成功，无错误
+
+### Notes:
+- Task 19 完成，已将 passes 标记为 true
+- dashboard.ejs 模板已存在且结构完整
+- src/index.ts 尚未创建（task 26），dev server 无法启动属预期

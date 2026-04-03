@@ -1,0 +1,38 @@
+{
+  "name": "inspection-readiness-ci",
+  "version": "1.0.0",
+  "description": "等级评审/飞检准备就绪度系统 - 将检查抽象为CI Pipeline模式",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "nodemon --exec ts-node src/index.ts",
+    "build": "tsc",
+    "start": "node dist/index.js",
+    "check": "ts-node src/cli/index.ts check",
+    "report": "ts-node src/cli/index.ts report",
+    "status": "ts-node src/cli/index.ts status",
+    "serve": "ts-node src/index.ts serve"
+  },
+  "keywords": [
+    "inspection",
+    "readiness",
+    "hospital",
+    "quality-control",
+    "ci-pipeline"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "ejs": "^3.1.9",
+    "js-yaml": "^4.1.0",
+    "commander": "^11.1.0"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^20.10.6",
+    "nodemon": "^3.0.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  }
+}

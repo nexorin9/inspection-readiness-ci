@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+data/
+logs/
+.env
+.env.local
+.DS_Store
+score.json
+*.log
+*.tmp
+*.temp
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

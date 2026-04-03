@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --pass: #22c55e;
+      --fail: #ef4444;
+      --warn: #eab308;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --text-secondary: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    /* 面包屑导航 */
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .breadcrumb a {
+      color: var(--text-secondary);
+      text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+      color: var(--text);
+    }
+
+    .breadcrumb span {
+      color: var(--text-secondary);
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      color: var(--text);
+    }
+
+    /* 卡片 */
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      border: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      color: var(--text);
+    }
+
+    /* 信息卡片 */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .info-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .info-label {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .info-value {
+      font-size: 1rem;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    /* 状态徽章 */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .status-badge.pass {
+      background: rgba(34, 197, 94, 0.1);
+      color: var(--pass);
+    }
+
+    .status-badge.fail {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--fail);
+    }
+
+    .status-badge.warn {
+      background: rgba(234, 179, 8, 0.1);
+      color: var(--warn);
+    }
+
+    /* 优先级徽章 */
+    .priority-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .priority-badge.HIGH {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--fail);
+    }
+
+    .priority-badge.MEDIUM {
+      background: rgba(234, 179, 8, 0.1);
+      color: var(--warn);
+    }
+
+    .priority-badge.LOW {
+      background: rgba(34, 197, 94, 0.1);
+      color: var(--pass);
+    }
+
+    /* 当前状态区块 */
+    .current-status {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1rem;
+      border-radius: 8px;
+      background: #f8fafc;
+    }
+
+    .status-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .status-icon.pass {
+      background: rgba(34, 197, 94, 0.1);
+      color: var(--pass);
+    }
+
+    .status-icon.fail {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--fail);
+    }
+
+    .status-message {
+      flex: 1;
+    }
+
+    .status-message-title {
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .status-message-text {
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+    }
+
+    /* 趋势图 */
+    .chart-container {
+      margin-top: 1rem;
+    }
+
+    .chart-wrapper {
+      position: relative;
+      height: 200px;
+    }
+
+    /* 失败详情 */
+    .failure-details {
+      background: rgba(239, 68, 68, 0.05);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    .failure-title {
+      font-weight: 600;
+      color: var(--fail);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .failure-title svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .failure-item {
+      display: flex;
+      gap: 0.75rem;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid rgba(239, 68, 68, 0.1);
+    }
+
+    .failure-item:last-child {
+      border-bottom: none;
+    }
+
+    .failure-label {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      min-width: 80px;
+    }
+
+    .failure-value {
+      font-size: 0.875rem;
+      color: var(--text);
+    }
+
+    /* 列表项 */
+    .detail-list {
+      list-style: none;
+    }
+
+    .detail-list li {
+      display: flex;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-list li:last-child {
+      border-bottom: none;
+    }
+
+    .detail-label {
+      min-width: 100px;
+      color: var(--text-secondary);
+      font-size: 0.875rem;
+    }
+
+    .detail-value {
+      color: var(--text);
+      font-size: 0.875rem;
+    }
+
+    /* 通过状态下的建议 */
+    .success-suggestion {
+      background: rgba(34, 197, 94, 0.05);
+      border: 1px solid rgba(34, 197, 94, 0.2);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+
+    .success-title {
+      font-weight: 600;
+      color: var(--pass);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .success-text {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    /* 表格 */
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 600;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* 响应式 */
+    @media (max-width: 768px) {
+      .container {
+        padding: 1rem;
+      }
+
+      .info-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .current-status {
+        flex-direction: column;
+      }
+    }
+
+    /* 时间戳 */
+    .timestamp {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 面包屑导航 -->
+    <div class="breadcrumb">
+      <a href="/">仪表盘</a>
+      <span>&gt;</span>
+      <span>规则详情</span>
+    </div>
+
+    <h1><%= rule.name %></h1>
+
+    <!-- 基本信息卡片 -->
+    <div class="card">
+      <div class="card-title">规则基本信息</div>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">规则ID</span>
+          <span class="info-value"><%= rule.id %></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">所属科室</span>
+          <span class="info-value"><%= rule.department %></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">优先级</span>
+          <span class="info-value">
+            <span class="priority-badge <%= rule.priority %>"><%= rule.priority %></span>
+          </span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">类别</span>
+          <span class="info-value"><%= rule.category %></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">数据来源</span>
+          <span class="info-value"><%= rule.source ? rule.source.name : 'N/A' %></span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">启用状态</span>
+          <span class="info-value"><%= rule.enabled ? '已启用' : '已禁用' %></span>
+        </div>
+      </div>
+      <div style="margin-top: 1rem;">
+        <span class="info-label">规则描述</span>
+        <p style="margin-top: 0.5rem; color: var(--text);"><%= rule.description %></p>
+      </div>
+      <div style="margin-top: 1rem;">
+        <span class="info-label">检查条件</span>
+        <p style="margin-top: 0.5rem; color: var(--text); font-family: monospace; background: #f1f5f9; padding: 0.5rem; border-radius: 4px; font-size: 0.875rem;"><%= rule.condition %></p>
+      </div>
+    </div>
+
+    <!-- 当前检查状态卡片 -->
+    <div class="card">
+      <div class="card-title">当前检查状态</div>
+
+      <% if (currentResult) { %>
+        <div class="current-status">
+          <div class="status-icon <%= currentResult.passed ? 'pass' : 'fail' %>">
+            <% if (currentResult.passed) { %>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 6L9 17l-5-5"/>
+              </svg>
+            <% } else { %>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M18 6L6 18M6 6l12 12"/>
+              </svg>
+            <% } %>
+          </div>
+          <div class="status-message">
+            <div class="status-message-title">
+              <span class="status-badge <%= currentResult.passed ? 'pass' : 'fail' %>">
+                <%= currentResult.passed ? '通过' : '未通过' %>
+              </span>
+              <span class="timestamp" style="margin-left: 0.5rem;">
+                检查时间: <%= currentResult.checkedAt ? new Date(currentResult.checkedAt).toLocaleString('zh-CN') : '-' %>
+              </span>
+            </div>
+            <div class="status-message-text"><%= currentResult.message %></div>
+          </div>
+        </div>
+
+        <% if (!currentResult.passed && currentResult.details) { %>
+          <div class="failure-details" style="margin-top: 1rem;">
+            <div class="failure-title">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+              失败详情
+            </div>
+            <% if (currentResult.details.expected) { %>
+              <div class="failure-item">
+                <span class="failure-label">期望值</span>
+                <span class="failure-value"><%= currentResult.details.expected %></span>
+              </div>
+            <% } %>
+            <% if (currentResult.details.actual) { %>
+              <div class="failure-item">
+                <span class="failure-label">实际值</span>
+                <span class="failure-value"><%= currentResult.details.actual %></span>
+              </div>
+            <% } %>
+            <% if (currentResult.details.count !== undefined) { %>
+              <div class="failure-item">
+                <span class="failure-label">统计数量</span>
+                <span class="failure-value"><%= currentResult.details.count %></span>
+              </div>
+            <% } %>
+            <% if (currentResult.details.items && currentResult.details.items.length > 0) { %>
+              <div class="failure-item" style="flex-direction: column; gap: 0.5rem;">
+                <span class="failure-label">明细项</span>
+                <ul style="list-style: disc; margin-left: 1.5rem; font-size: 0.875rem; color: var(--text);">
+                  <% currentResult.details.items.forEach(function(item) { %>
+                    <li><%= item %></li>
+                  <% }); %>
+                </ul>
+              </div>
+            <% } %>
+          </div>
+        <% } %>
+
+        <% if (currentResult.passed) { %>
+          <div class="success-suggestion">
+            <div class="success-title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M20 6L9 17l-5-5"/>
+              </svg>
+              持续保持
+            </div>
+            <div class="success-text">该规则检查已通过，建议持续监控以保持合规状态。</div>
+          </div>
+        <% } %>
+      <% } else { %>
+        <div class="current-status">
+          <div class="status-icon" style="background: rgba(100, 116, 139, 0.1); color: var(--text-secondary);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="M12 6v6l4 2"/>
+            </svg>
+          </div>
+          <div class="status-message">
+            <div class="status-message-title" style="color: var(--text-secondary);">暂无检查结果</div>
+            <div class="status-message-text">该规则尚未执行过检查，请稍后刷新或手动触发检查。</div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- 7天趋势图卡片 -->
+    <div class="card">
+      <div class="card-title">7天通过率趋势</div>
+      <div class="chart-container">
+        <div class="chart-wrapper">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+      <% if (trendData && trendData.length > 0) { %>
+        <div style="margin-top: 1rem; display: flex; gap: 2rem; font-size: 0.875rem; color: var(--text-secondary);">
+          <div>
+            <span>最近7天平均通过率：</span>
+            <strong style="color: var(--text);"><%= Math.round(trendData.reduce((a, b) => a + b, 0) / trendData.length) %>%</strong>
+          </div>
+          <div>
+            <span>最高：</span>
+            <strong style="color: var(--pass);"><%= Math.round(Math.max(...trendData)) %>%</strong>
+          </div>
+          <div>
+            <span>最低：</span>
+            <strong style="color: var(--fail);"><%= Math.round(Math.min(...trendData)) %>%</strong>
+          </div>
+        </div>
+      <% } %>
+    </div>
+
+    <!-- 历史检查记录 -->
+    <div class="card">
+      <div class="card-title">历史检查记录</div>
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>检查时间</th>
+              <th>状态</th>
+              <th>消息</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if (historyResults && historyResults.length > 0) { %>
+              <% historyResults.forEach(function(result) { %>
+                <tr>
+                  <td class="timestamp"><%= result.checkedAt ? new Date(result.checkedAt).toLocaleString('zh-CN') : '-' %></td>
+                  <td>
+                    <span class="status-badge <%= result.passed ? 'pass' : 'fail' %>">
+                      <%= result.passed ? '通过' : '失败' %>
+                    </span>
+                  </td>
+                  <td style="max-width: 400px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><%= result.message %></td>
+                </tr>
+              <% }); %>
+            <% } else { %>
+              <tr>
+                <td colspan="3" style="text-align: center; color: var(--text-secondary);">暂无历史记录</td>
+              </tr>
+            <% } %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const ctx = document.getElementById('trendChart');
+      if (ctx) {
+        const trendData = <%- JSON.stringify(trendData || []) %>;
+        const labels = [];
+        const today = new Date();
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(today);
+          d.setDate(d.getDate() - i);
+          labels.push(d.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' }));
+        }
+
+        const chartColor = trendData.length > 0 && trendData[trendData.length - 1] >= 80 ? '#22c55e' : '#ef4444';
+
+        new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: '通过率 (%)',
+              data: trendData.length > 0 ? trendData : [0, 0, 0, 0, 0, 0, 0],
+              borderColor: chartColor,
+              backgroundColor: chartColor + '20',
+              fill: true,
+              tension: 0.3,
+              pointRadius: 4,
+              pointBackgroundColor: chartColor
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                display: false
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                max: 100,
+                ticks: {
+                  callback: function(value) {
+                    return value + '%';
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>
